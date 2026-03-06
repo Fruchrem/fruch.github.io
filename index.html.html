@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Claire Morvan — Peintures de Nature</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f7f3ee;
+      --linen: #ede8e0;
+      --sage: #8a9e82;
+      --bark: #7a6248;
+      --soil: #3e2f22;
+      --mist: #c8cfc4;
+      --ink: #2a2520;
+      --gold: #b8966a;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Jost', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 6px; height: 6px;
+      background: var(--bark);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 28px; height: 28px;
+      border: 1px solid var(--bark);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+      opacity: 0.5;
+    }
+    body:has(a:hover) .cursor-ring,
+    body:has(button:hover) .cursor-ring {
+      width: 48px; height: 48px; opacity: 0.25;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9990;
+      opacity: 0.6;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.8rem 3rem;
+      background: linear-gradient(to bottom, rgba(247,243,238,0.95) 60%, transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      opacity: 0.7;
+      transition: opacity 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1800&q=80') center/cover no-repeat;
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(247,243,238,0.92) 0%, rgba(247,243,238,0.2) 50%, rgba(247,243,238,0.05) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 3rem 5rem;
+      max-width: 700px;
+      animation: fadeUp 1.4s ease both;
+    }
+    .hero-eyebrow {
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--bark);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 300;
+      line-height: 1.0;
+      color: var(--ink);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.5s ease both;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--bark);
+    }
+    .hero-sub {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--soil);
+      opacity: 0;
+      animation: fadeUp 1s 0.8s ease both;
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      right: 3rem;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      animation: fadeUp 1s 1.2s ease both;
+    }
+    .hero-scroll span {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--bark);
+      writing-mode: vertical-rl;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--bark), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ─── SECTIONS ─── */
+    section { padding: 8rem 3rem; }
+
+    .section-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    /* ─── À PROPOS ─── */
+    #apropos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .apropos-img-wrap {
+      position: relative;
+    }
+    .apropos-img-wrap img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+    }
+    .apropos-img-wrap::before {
+      content: '';
+      position: absolute;
+      top: -20px; left: -20px;
+      right: 20px; bottom: 20px;
+      border: 1px solid var(--mist);
+      z-index: -1;
+    }
+    .apropos-text h2 {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 2rem;
+    }
+    .apropos-text h2 em { font-style: italic; color: var(--bark); }
+    .apropos-text p {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: var(--soil);
+      margin-bottom: 1.4rem;
+    }
+    .apropos-galeries {
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--linen);
+    }
+    .apropos-galeries h4 {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 1rem;
+    }
+    .galeries-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .galerie-tag {
+      font-size: 0.75rem;
+      font-weight: 300;
+      padding: 0.35rem 0.9rem;
+      border: 1px solid var(--mist);
+      color: var(--soil);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── GALERIE ─── */
+    #galerie {
+      background: var(--linen);
+    }
+    #galerie .section-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .galerie-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 3rem;
+    }
+    .galerie-header h2 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 300;
+    }
+    .filters {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .filter-btn {
+      background: none;
+      border: 1px solid var(--mist);
+      padding: 0.4rem 1rem;
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--soil);
+      cursor: none;
+      transition: all 0.25s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--bark);
+      border-color: var(--bark);
+      color: var(--cream);
+    }
+
+    .gallery-grid {
+      columns: 3;
+      column-gap: 1.2rem;
+    }
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 1.2rem;
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+    }
+    .gallery-item img {
+      width: 100%;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .gallery-item:hover img { transform: scale(1.04); }
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(42,37,32,0.75) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.4rem;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-info h3 {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--cream);
+      font-style: italic;
+    }
+    .gallery-info span {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--mist);
+    }
+
+    /* ─── EXPOSITIONS ─── */
+    #expositions {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    #expositions h2 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 300;
+      margin-bottom: 4rem;
+    }
+    .expo-list { list-style: none; }
+    .expo-item {
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      align-items: start;
+      gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--linen);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .expo-item.visible { opacity: 1; transform: translateY(0); }
+    .expo-year {
+      font-family: var(--serif);
+      font-size: 0.8rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      padding-top: 0.2rem;
+    }
+    .expo-details h4 {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 400;
+      font-style: italic;
+      margin-bottom: 0.3rem;
+    }
+    .expo-details p {
+      font-size: 0.8rem;
+      color: var(--sage);
+      letter-spacing: 0.05em;
+    }
+    .expo-badge {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid;
+    }
+    .expo-badge.upcoming { border-color: var(--sage); color: var(--sage); }
+    .expo-badge.past { border-color: var(--mist); color: var(--mist); }
+
+    /* ─── CONTACT ─── */
+    #contact {
+      background: var(--ink);
+      color: var(--cream);
+    }
+    #contact .section-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    #contact .section-label { color: var(--gold); }
+    #contact h2 {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      font-style: italic;
+      margin-bottom: 1rem;
+      color: var(--cream);
+    }
+    #contact p {
+      font-size: 0.9rem;
+      line-height: 1.9;
+      color: var(--mist);
+      margin-bottom: 3rem;
+    }
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      text-align: left;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-group label {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .form-group input,
+    .form-group textarea {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 0.9rem 1rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--cream);
+      outline: none;
+      transition: border-color 0.3s;
+      resize: none;
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(200,207,196,0.3); }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--gold); }
+    .btn-submit {
+      align-self: center;
+      margin-top: 1rem;
+      background: none;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      padding: 1rem 3rem;
+      cursor: none;
+      transition: all 0.3s;
+    }
+    .btn-submit:hover {
+      background: var(--gold);
+      color: var(--ink);
+    }
+    .social-links {
+      margin-top: 4rem;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .social-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--mist);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .social-links a:hover { color: var(--gold); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--ink);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    footer p {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: rgba(200,207,196,0.3);
+    }
+
+    /* ─── LIGHTBOX ─── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(42,37,32,0.95);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .lightbox-inner {
+      display: flex;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1100px;
+      padding: 2rem;
+    }
+    .lightbox-img {
+      max-height: 80vh;
+      max-width: 60vw;
+      object-fit: contain;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    }
+    .lightbox-caption {
+      color: var(--cream);
+      max-width: 260px;
+    }
+    .lightbox-caption h3 {
+      font-family: var(--serif);
+      font-size: 2rem;
+      font-weight: 300;
+      font-style: italic;
+      margin-bottom: 1.2rem;
+      line-height: 1.2;
+    }
+    .lightbox-caption .lc-detail {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+    .lightbox-caption p {
+      font-size: 0.85rem;
+      line-height: 1.8;
+      color: var(--mist);
+      margin-top: 1.2rem;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 2rem; right: 2rem;
+      background: none;
+      border: none;
+      color: var(--cream);
+      font-size: 1.5rem;
+      cursor: none;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+      font-family: var(--serif);
+    }
+    .lightbox-close:hover { opacity: 1; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.15); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 1.4rem 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+      section { padding: 5rem 1.5rem; }
+      #apropos {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+      .apropos-img-wrap img { aspect-ratio: 4/3; }
+      .gallery-grid { columns: 2; }
+      .galerie-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .lightbox-inner { flex-direction: column; gap: 2rem; }
+      .lightbox-img { max-width: 90vw; max-height: 50vh; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .gallery-grid { columns: 1; }
+      .hero-content { padding: 0 1.5rem 4rem; }
+      .expo-item { grid-template-columns: 60px 1fr; }
+      .expo-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="nav-logo">Claire Morvan</a>
+    <ul class="nav-links">
+      <li><a href="#apropos">À propos</a></li>
+      <li><a href="#galerie">Œuvres</a></li>
+      <li><a href="#expositions">Expositions</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Peintures originales — Aquarelle & Huile</p>
+      <h1 class="hero-title">Claire<br/><em>Morvan</em></h1>
+      <p class="hero-sub">La nature comme seul horizon.</p>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Découvrir</span>
+    </div>
+  </section>
+
+  <!-- À PROPOS -->
+  <section>
+    <div id="apropos">
+      <div class="apropos-img-wrap reveal">
+        <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80" alt="Claire Morvan dans son atelier"/>
+      </div>
+      <div class="apropos-text">
+        <span class="section-label">À propos</span>
+        <h2 reveal>Peindre la nature,<br/>c'est écouter<br/><em>le silence</em></h2>
+        <p>Peintre autodidacte installée en Bretagne depuis vingt ans, je consacre toute mon œuvre à la nature — ses lumières fugaces, ses textures, ses saisons. Des sous-bois en aquarelle aux horizons marins à l'huile, chaque toile est une tentative de fixer l'instant.</p>
+        <p>Formée auprès de l'atelier Lemercier à Rennes, j'ai développé un langage pictural propre, oscillant entre représentation fidèle et abstraction douce. Mes œuvres sont présentes dans plusieurs collections privées en France et en Europe.</p>
+        <p>Je travaille principalement en plein air, le carnet d'esquisses toujours en poche, avant de retranscrire les émotions en atelier.</p>
+        <div class="apropos-galeries">
+          <h4>Expositions récentes</h4>
+          <div class="galeries-list">
+            <span class="galerie-tag">Galerie du Parc — Rennes</span>
+            <span class="galerie-tag">Espace Lumière — Nantes</span>
+            <span class="galerie-tag">Art de Loire — Tours</span>
+            <span class="galerie-tag">Galerie Vert — Paris</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERIE -->
+  <section id="galerie">
+    <div class="section-inner">
+      <div class="galerie-header reveal">
+        <div>
+          <span class="section-label">Galerie</span>
+          <h2 style="font-family: var(--serif); font-weight:300;">Œuvres récentes</h2>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Tout</button>
+          <button class="filter-btn" data-filter="aquarelle">Aquarelle</button>
+          <button class="filter-btn" data-filter="huile">Huile</button>
+          <button class="filter-btn" data-filter="acrylique">Acrylique</button>
+          <button class="filter-btn" data-filter="pastel">Pastel</button>
+        </div>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- Items injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPOSITIONS -->
+  <section>
+    <div id="expositions">
+      <span class="section-label reveal">Expositions</span>
+      <h2 class="reveal" style="font-family:var(--serif); font-weight:300;">Agenda</h2>
+      <ul class="expo-list">
+        <li class="expo-item">
+          <span class="expo-year">2025</span>
+          <div class="expo-details">
+            <h4>Forêts intérieures</h4>
+            <p>Galerie du Parc — Rennes · Avril–Mai 2025</p>
+          </div>
+          <span class="expo-badge upcoming">À venir</span>
+        </li>
+        <li class="expo-item">
+          <span class="expo-year">2025</span>
+          <div class="expo-details">
+            <h4>Lumières de Loire</h4>
+            <p>Art de Loire — Tours · Janvier 2025</p>
+          </div>
+          <span class="expo-badge upcoming">À venir</span>
+        </li>
+        <li class="expo-item">
+          <span class="expo-year">2024</span>
+          <div class="expo-details">
+            <h4>Carnets de plein air</h4>
+            <p>Espace Lumière — Nantes · Septembre–Octobre 2024</p>
+          </div>
+          <span class="expo-badge past">Passé</span>
+        </li>
+        <li class="expo-item">
+          <span class="expo-year">2024</span>
+          <div class="expo-details">
+            <h4>Eaux dormantes</h4>
+            <p>Galerie Vert — Paris · Mars 2024</p>
+          </div>
+          <span class="expo-badge past">Passé</span>
+        </li>
+        <li class="expo-item">
+          <span class="expo-year">2023</span>
+          <div class="expo-details">
+            <h4>Sous les chênes</h4>
+            <p>Maison des Arts — Brest · Novembre 2023</p>
+          </div>
+          <span class="expo-badge past">Passé</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-inner">
+      <span class="section-label">Contact</span>
+      <h2>Entrons en<br/><em>conversation</em></h2>
+      <p>Pour toute demande d'acquisition, de collaboration ou d'exposition, je vous invite à me laisser un message. Je réponds à chaque courrier dans les meilleurs délais.</p>
+      <form class="contact-form" onsubmit="return false;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom</label>
+            <input type="text" placeholder="Votre nom"/>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="votre@email.com"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sujet</label>
+          <input type="text" placeholder="Acquisition, exposition, presse…"/>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea rows="5" placeholder="Votre message…"></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Envoyer</button>
+      </form>
+      <div class="social-links">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">Email direct</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 Claire Morvan — Tous droits réservés</p>
+    <p>Bretagne, France</p>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">✕</button>
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightboxImg" src="" alt=""/>
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    });
+
+    // Gallery data
+    const paintings = [
+      { title: "Brume matinale", tech: "aquarelle", year: 2024, dim: "40 × 50 cm", desc: "Lever de soleil sur la rivière Aulne, saisie au petit matin de novembre.", img: "https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=600&q=80" },
+      { title: "Les Chênes de septembre", tech: "huile", year: 2024, dim: "60 × 80 cm", desc: "Sous-bois automnal aux lumières dorées, forêt de Brocéliande.", img: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=80" },
+      { title: "Étang silencieux", tech: "acrylique", year: 2023, dim: "50 × 70 cm", desc: "Reflets et nénuphars sur un étang breton, heure bleue.", img: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" },
+      { title: "Falaises roses", tech: "pastel", year: 2024, dim: "30 × 45 cm", desc: "Côte de granit rose en Bretagne nord, crépuscule d'été.", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" },
+      { title: "Champ de blé", tech: "huile", year: 2023, dim: "80 × 60 cm", desc: "Vague de lumière traversant un champ de céréales en juillet.", img: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80" },
+      { title: "Sous la pluie fine", tech: "aquarelle", year: 2024, dim: "35 × 50 cm", desc: "Croquis plein air sous une pluie légère, paysage de lande.", img: "https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=600&q=80" },
+      { title: "La clairière", tech: "huile", year: 2023, dim: "70 × 90 cm", desc: "Lumière filtrant à travers les hêtres, fin d'après-midi de mai.", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80" },
+      { title: "Iris sauvages", tech: "acrylique", year: 2024, dim: "40 × 40 cm", desc: "Bouquet d'iris des marais, rivage de la Vilaine.", img: "https://images.unsplash.com/photo-1468581264429-2548ef9eb732?w=600&q=80" },
+      { title: "Neige sur l'estuaire", tech: "pastel", year: 2023, dim: "50 × 65 cm", desc: "Rare journée de neige sur l'embouchure de la Loire.", img: "https://images.unsplash.com/photo-1491002052546-bf38f186af56?w=600&q=80" },
+    ];
+
+    function buildGallery(filter = 'all') {
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = '';
+      paintings
+        .filter(p => filter === 'all' || p.tech === filter)
+        .forEach((p, i) => {
+          const item = document.createElement('div');
+          item.className = 'gallery-item';
+          item.style.animationDelay = (i * 0.08) + 's';
+          item.innerHTML = `
+            <img src="${p.img}" alt="${p.title}" loading="lazy"/>
+            <div class="gallery-overlay">
+              <div class="gallery-info">
+                <h3>${p.title}</h3>
+                <span>${p.tech.charAt(0).toUpperCase() + p.tech.slice(1)} — ${p.year}</span>
+              </div>
+            </div>
+          `;
+          item.addEventListener('click', () => openLightbox(p));
+          grid.appendChild(item);
+        });
+    }
+
+    // Filters
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        buildGallery(btn.dataset.filter);
+      });
+    });
+
+    buildGallery();
+
+    // Lightbox
+    function openLightbox(p) {
+      document.getElementById('lightboxImg').src = p.img;
+      document.getElementById('lightboxImg').alt = p.title;
+      document.getElementById('lightboxCaption').innerHTML = `
+        <h3>${p.title}</h3>
+        <span class="lc-detail">${p.tech.charAt(0).toUpperCase() + p.tech.slice(1)}</span>
+        <span class="lc-detail">${p.dim} · ${p.year}</span>
+        <p>${p.desc}</p>
+      `;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    document.getElementById('lightboxClose').addEventListener('click', () => {
+      document.getElementById('lightbox').classList.remove('open');
+    });
+    document.getElementById('lightbox').addEventListener('click', e => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal, .expo-item').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
